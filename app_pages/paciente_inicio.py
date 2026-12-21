@@ -8,7 +8,7 @@ from database import (
     listar_tokens_consulta_paciente,
     obter_paciente,
 )
-from jaas import link_entrada_consulta
+from jaas import is_jaas_sala, link_entrada_consulta
 from ui import (
     badge_consulta,
     render_alarme_html,
@@ -131,7 +131,7 @@ with col_con:
             badge_consulta(prox["status"])
             if prox.get("motivo"):
                 st.caption(f"Motivo: {prox['motivo']}")
-            if prox.get("link_meet"):
+            if is_jaas_sala(prox.get("link_meet")) and prox["status"] in ("CONFIRMADA", "RECONFIRMADA"):
                 st.space("xsmall")
                 try:
                     video_url = link_entrada_consulta(
@@ -141,3 +141,5 @@ with col_con:
                     st.link_button("Entrar na videochamada", video_url, icon=":material/videocam:", type="primary", width="stretch")
                 except Exception as exc:
                     st.error(str(exc), icon=":material/error:")
+            elif prox["status"] in ("SOLICITADA", "CONFIRMADA", "RECONFIRMADA"):
+                st.caption("A videochamada ficará disponível quando o médico confirmar e criar a sala.")

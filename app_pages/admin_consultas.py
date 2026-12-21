@@ -19,7 +19,7 @@ from database import (
     obter_caminho_arquivo,
     obter_token_consulta,
 )
-from jaas import gerar_link_sala, jaas_configurado, link_entrada_consulta
+from jaas import is_jaas_sala, jaas_configurado, link_entrada_consulta
 from ui import badge_consulta, page_header, render_avatar_header, render_empty_state
 
 page_header(
@@ -57,22 +57,19 @@ with st.expander("Agendar nova consulta online", icon=":material/add_circle:"):
             data_c = c3.date_input("Data *", value=date.today(), min_value=date.today())
             hora_c = c4.time_input("Horário *", value=time(15, 0))
             motivo = st.text_input("Motivo / observação", placeholder="Ex.: Retorno de exames")
-            link_meet = st.text_input("Link externo (opcional)", placeholder="Se vazio, o médico cria a sala ao confirmar")
             salvar = st.form_submit_button("Registrar consulta", type="primary")
 
         if salvar:
             horario_iso = datetime.combine(data_c, hora_c).isoformat(sep=" ", timespec="seconds")
-            status_inicial = "CONFIRMADA" if link_meet.strip() else "SOLICITADA"
             try:
                 criar_consulta(
                     paciente_id=pid,
                     medico_id=mid,
                     horario_proposto=horario_iso,
                     motivo=motivo,
-                    status=status_inicial,
-                    link_meet=link_meet.strip() or None,
+                    status="SOLICITADA",
                 )
-                st.toast("Consulta registrada com sucesso!", icon=":material/check_circle:")
+                st.toast("Consulta registrada. O médico deverá confirmar e criar a sala de vídeo.", icon=":material/check_circle:")
                 st.rerun()
             except Exception as exc:
                 st.error(str(exc), icon=":material/error:")
@@ -105,7 +102,7 @@ else:
                     subtitulo=f"Médico: {c['medico_nome']} · {formatar_data_br(c['horario_proposto'], True)}",
                     detalhe=f"Carteirinha {c['carteirinha_codigo']}" + (f" · {c['motivo']}" if c.get("motivo") else ""),
                 )
-                if c.get("link_meet") and c["status"] != "CANCELADA":
+                if is_jaas_sala(c.get("link_meet")) and c["status"] != "CANCELADA":
                     st.space("xsmall")
                     try:
                         admin = st.session_state["usuario"]
@@ -120,17 +117,19 @@ else:
                 badge_consulta(c["status"])
                 st.space("xsmall")
                 with st.expander("Gerenciar", icon=":material/edit:"):
-                    with st.form(f"adm_conf_cons_{c['id']}"):
-                        st.caption("Ao confirmar, uma sala JaaS exclusiva será criada automaticamente se ainda não houver link.")
-                        prox_status = "RECONFIRMADA" if c["status"] == "CONFIRMADA" else "CONFIRMADA"
-                        if st.form_submit_button(f"Salvar ({prox_status.capitalize()})", type="primary", width="stretch"):
-                            try:
-                                novo_link = c.get("link_meet") or gerar_link_sala()
-                                confirmar_consulta(c["id"], novo_link, status=prox_status)
-                                st.toast("Consulta atualizada!", icon=":material/check_circle:")
-                                st.rerun()
-                            except Exception as exc:
-                                st.error(str(exc))
+                    if is_jaas_sala(c.get("link_meet")):
+                        with st.form(f"adm_conf_cons_{c['id']}"):
+                            st.caption("A sala foi criada pelo médico; o administrador pode atualizar o status da consulta.")
+                            prox_status = "RECONFIRMADA" if c["status"] == "CONFIRMADA" else "CONFIRMADA"
+                            if st.form_submit_button(f"Salvar ({prox_status.capitalize()})", type="primary", width="stretch"):
+                                try:
+                                    confirmar_consulta(c["id"], c["link_meet"], status=prox_status)
+                                    st.toast("Consulta atualizada!", icon=":material/check_circle:")
+                                    st.rerun()
+                                except Exception as exc:
+                                    st.error(str(exc))
+                    elif c["status"] != "CANCELADA":
+                        st.info("A sala ainda não foi criada. O médico deverá confirmar a consulta.", icon=":material.video_call:")
                     b1, b2 = st.columns(2)
                     if c["status"] != "CANCELADA" and b1.button("Cancelar", key=f"adm_canc_c_{c['id']}", width="stretch"):
                         cancelar_consulta(c["id"])

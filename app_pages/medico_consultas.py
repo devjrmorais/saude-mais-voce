@@ -9,7 +9,7 @@ from database import (
     obter_atendimento,
     salvar_atendimento,
 )
-from jaas import gerar_link_sala, jaas_configurado, link_entrada_consulta
+from jaas import gerar_link_sala, is_jaas_sala, jaas_configurado, link_entrada_consulta
 from ui import badge_consulta, page_header, render_avatar_header, render_empty_state
 
 usuario = st.session_state["usuario"]
@@ -55,20 +55,19 @@ else:
                 st.caption("Esta consulta foi cancelada.")
                 continue
 
-            if c.get("link_meet"):
+            if is_jaas_sala(c.get("link_meet")):
                 st.space("xsmall")
                 try:
                     video_url = link_entrada_consulta(
                         c["link_meet"], usuario_id=usuario["id"], nome=usuario["nome"],
                         email=usuario.get("email"), moderador=True,
                     )
-                    is_jaas = "8x8.vc/" in c["link_meet"]
                     st.success(
-                        "Sala JaaS pronta para acesso." if is_jaas else "Link da consulta pronto para acesso.",
+                        "Sala JaaS pronta para acesso.",
                         icon=":material/check_circle:",
                     )
                     st.link_button(
-                        "Entrar na videochamada" if is_jaas else "Abrir link da consulta",
+                        "Entrar na videochamada",
                         video_url, icon=":material/videocam:", type="primary",
                     )
                 except Exception as exc:
@@ -91,7 +90,7 @@ else:
             if submit:
                 try:
                     link_sala = c.get("link_meet")
-                    if not link_sala or "8x8.vc/" not in link_sala:
+                    if not is_jaas_sala(link_sala):
                         link_sala = gerar_link_sala()
                     confirmar_consulta(c["id"], link_sala, status=prox_status, observacoes=obs)
                     st.success("Consulta confirmada com sucesso!", icon=":material/check_circle:")

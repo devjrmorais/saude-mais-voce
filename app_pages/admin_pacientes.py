@@ -29,7 +29,7 @@ from database import (
     token_esta_valido,
     upload_arquivo,
 )
-from jaas import link_entrada_consulta
+from jaas import is_jaas_sala, link_entrada_consulta
 from ui import (
     LABEL_TIPO_ARQUIVO,
     badge_assinatura,
@@ -461,7 +461,7 @@ if detalhe_id is not None:
                     )
                     with cc2:
                         badge_consulta(c["status"])
-                    if c["link_meet"]:
+                    if is_jaas_sala(c.get("link_meet")) and c["status"] in ("CONFIRMADA", "RECONFIRMADA"):
                         try:
                             admin = st.session_state["usuario"]
                             video_url = link_entrada_consulta(

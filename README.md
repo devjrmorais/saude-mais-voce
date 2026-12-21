@@ -37,7 +37,7 @@ Se o subdomínio publicado for diferente, defina `APP_WEB_URL` em **Settings →
 
 ## Videochamada JaaS
 
-As salas de teleconsulta usam Jitsi as a Service (JaaS). O plano Developer gratuito inclui até 25 usuários ativos no mês. O sistema cria uma sala exclusiva quando médico ou administrador confirma a consulta e assina tokens limitados à sala por uma hora. [Planos JaaS](https://cpaas.8x8.com/en/pricing/jitsi-as-a-service-pricing/)
+As salas de teleconsulta usam Jitsi as a Service (JaaS). O plano Developer gratuito inclui até 25 usuários ativos no mês. O médico cria uma sala exclusiva ao confirmar a consulta; o sistema assina tokens limitados à sala por uma hora para cada participante. [Planos JaaS](https://cpaas.8x8.com/en/pricing/jitsi-as-a-service-pricing/)
 
 1. Crie uma conta em [JaaS](https://jaas.8x8.vc/) e uma aplicação.
 2. Em **API Keys**, crie uma chave e salve a chave privada. O JaaS não guarda a chave privada para recuperação.

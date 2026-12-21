@@ -18,7 +18,7 @@ from database import (
     obter_avaliacao_atendimento,
     salvar_avaliacao_atendimento,
 )
-from jaas import link_entrada_consulta
+from jaas import is_jaas_sala, link_entrada_consulta
 from ui import badge_consulta, page_header, render_avatar_header, render_empty_state
 from ui import render_copy_token_button
 
@@ -124,20 +124,21 @@ else:
                 )
                 if c.get("observacoes"):
                     st.info(f"Orientações médicas: {c['observacoes']}", icon=":material/medical_information:")
-                if c.get("link_meet") and c["status"] != "CANCELADA":
+                if is_jaas_sala(c.get("link_meet")) and c["status"] in ("CONFIRMADA", "RECONFIRMADA"):
                     st.space("xsmall")
                     try:
                         video_url = link_entrada_consulta(
                             c["link_meet"], usuario_id=usuario["id"], nome=usuario["nome"],
                             email=usuario.get("email"), moderador=False,
                         )
-                        is_jaas = "8x8.vc/" in c["link_meet"]
                         st.link_button(
-                            "Entrar na videochamada" if is_jaas else "Abrir link da consulta",
+                            "Entrar na videochamada",
                             video_url, icon=":material/videocam:", type="primary",
                         )
                     except Exception as exc:
                         st.error(str(exc), icon=":material/error:")
+                elif c["status"] in ("SOLICITADA", "CONFIRMADA", "RECONFIRMADA"):
+                    st.info("A sala aparecerá aqui depois que o médico confirmar a consulta e criá-la.", icon=":material/video_call:")
                 caso = obter_token_consulta(c["id"], pac["id"])
                 sessoes_caso = listar_sessoes_consulta(c["id"])
                 if sessoes_caso:

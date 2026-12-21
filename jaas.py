@@ -43,6 +43,15 @@ def gerar_link_sala() -> str:
     return f"https://8x8.vc/{cfg['app_id']}/{sala}"
 
 
+def is_jaas_sala(link_sala: str | None) -> bool:
+    """Retorna true apenas para endereço de sala JaaS, sem aceitar links externos legados."""
+    if not link_sala:
+        return False
+    parsed = urlsplit(link_sala)
+    partes = [parte for parte in parsed.path.split("/") if parte]
+    return parsed.scheme == "https" and parsed.netloc.lower() == "8x8.vc" and len(partes) == 2
+
+
 def gerar_link_entrada(
     link_sala: str,
     *,

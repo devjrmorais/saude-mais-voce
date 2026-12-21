@@ -24,6 +24,17 @@ Abra o endereço público no Chrome (Android) ou Safari (iPhone) e use o menu do
 
 Quando uma atualização for enviada à branch `main` do GitHub, o Community Cloud redeploya a aplicação. No celular, feche e abra o atalho novamente ou atualize a página para carregar a versão nova.
 
+## App Android instalável
+
+O projeto Android fica em `mobile-android/`. Ele abre a aplicação publicada dentro de um WebView; assim, atualizações das telas web aparecem quando o app é aberto novamente, sem precisar instalar outro APK.
+
+1. Publique a aplicação no Community Cloud usando o subdomínio `saude-mais-voce`.
+2. O workflow **Build Android APK** compila o app ao enviar alterações da pasta `mobile-android/` para `main`.
+3. No GitHub, abra **Actions**, escolha a execução mais recente e baixe o artefato `saude-mais-voce-android`.
+4. No Android, permita a instalação do APK baixado e instale-o.
+
+Se o subdomínio publicado for diferente, defina `APP_WEB_URL` em **Settings → Secrets and variables → Actions → Variables** antes de compilar.
+
 ## Limites deste MVP
 
 - Use apenas os dados fictícios de demonstração. Não cadastre dados reais de pacientes.

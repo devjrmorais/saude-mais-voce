@@ -32,6 +32,24 @@ STATUSS_ACOMPANHAMENTO = (
 PARENTESCOS = ("Filho(a)", "Cônjuge", "Pai / Mãe", "Irmão(ã)", "Outro")
 TIPOS_SANGUINEOS = ("", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
 UFS_BRASIL = ("AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO")
+FONTE_ESPECIALIDADES_MEDICAS = "Resolução CFM nº 2.472/2026 — Lista A"
+ESPECIALIDADES_MEDICAS_CFM = (
+    "Acupuntura", "Alergia e imunologia", "Anestesiologia", "Angiologia", "Cardiologia",
+    "Cirurgia cardiovascular", "Cirurgia da mão", "Cirurgia de cabeça e pescoço",
+    "Cirurgia do aparelho digestivo", "Cirurgia geral", "Cirurgia oncológica",
+    "Cirurgia pediátrica", "Cirurgia plástica", "Cirurgia torácica", "Cirurgia vascular",
+    "Clínica médica", "Coloproctologia", "Dermatologia", "Endocrinologia e metabologia",
+    "Endoscopia", "Gastroenterologia", "Genética médica", "Geriatria",
+    "Ginecologia e obstetrícia", "Hematologia e hemoterapia", "Homeopatia", "Infectologia",
+    "Mastologia", "Medicina de emergência", "Medicina de família e comunidade",
+    "Medicina do trabalho", "Medicina do tráfego", "Medicina esportiva",
+    "Medicina física e reabilitação", "Medicina intensiva", "Medicina legal e perícia médica",
+    "Medicina nuclear", "Medicina preventiva e social", "Nefrologia", "Neurocirurgia",
+    "Neurologia", "Nutrologia", "Oftalmologia", "Oncologia clínica",
+    "Ortopedia e traumatologia", "Otorrinolaringologia", "Patologia",
+    "Patologia clínica/medicina laboratorial", "Pediatria", "Pneumologia", "Psiquiatria",
+    "Radiologia e diagnóstico por imagem", "Radioterapia", "Reumatologia", "Urologia",
+)
 
 EXTENSOES_PERMITIDAS = {"pdf", "jpg", "jpeg", "png", "doc", "docx"}
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
@@ -294,6 +312,13 @@ def init_db() -> None:
                 codigo_medico TEXT UNIQUE
             );
 
+            CREATE TABLE IF NOT EXISTS especialidades_medicas (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nome TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                fonte TEXT NOT NULL,
+                ativo INTEGER NOT NULL DEFAULT 1
+            );
+
             CREATE TABLE IF NOT EXISTS pacientes (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 titular_id INTEGER REFERENCES pacientes(id),
@@ -475,6 +500,13 @@ def init_db() -> None:
         )
 
         # Migrações seguras caso o banco já existisse da versão anterior
+        conn.executemany(
+            """INSERT INTO especialidades_medicas (nome, fonte)
+               VALUES (?, ?)
+               ON CONFLICT(nome) DO UPDATE SET fonte = excluded.fonte, ativo = 1""",
+            [(nome, FONTE_ESPECIALIDADES_MEDICAS) for nome in ESPECIALIDADES_MEDICAS_CFM],
+        )
+
         _garantir_colunas(
             conn,
             "usuarios",
@@ -1041,6 +1073,14 @@ def listar_usuarios(perfil: str | None = None) -> list[dict[str, Any]]:
     return [dict(r) for r in rows]
 
 
+def listar_especialidades_medicas() -> list[str]:
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT nome FROM especialidades_medicas WHERE ativo = 1 ORDER BY nome COLLATE NOCASE"
+        ).fetchall()
+    return [str(row["nome"]) for row in rows]
+
+
 def listar_medicos(
     apenas_ativos: bool = True,
     busca: str = "",
@@ -1069,7 +1109,8 @@ def listar_medicos(
     if especialidade:
         medicos = [
             m for m in medicos
-            if (m.get("especialidade") or "").casefold() == especialidade.casefold()
+            if (m.get("especialidade") or "").casefold().replace(" (demonstração)", "").strip()
+            == especialidade.casefold().strip()
         ]
     return medicos
 

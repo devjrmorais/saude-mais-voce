@@ -8,6 +8,7 @@ from database import (
     atualizar_perfil_medico,
     criar_usuario,
     excluir_usuario,
+    listar_especialidades_medicas,
     listar_pacientes,
     listar_usuarios,
     redefinir_senha_usuario,
@@ -23,6 +24,7 @@ page_header(
 )
 
 pacientes = listar_pacientes()
+especialidades_medicas = listar_especialidades_medicas()
 pac_ids: list[int | None] = [None] + [p["id"] for p in pacientes]
 pac_labels = {p["id"]: f"{p['nome']} ({p['carteirinha_codigo']})" for p in pacientes}
 
@@ -36,7 +38,9 @@ with st.expander("Cadastrar novo usuário", icon=":material/person_add:"):
         usenha = c4.text_input("Senha inicial *", type="password", placeholder="Mínimo 6 caracteres")
         uativo = c5.checkbox("Conta ativa", value=True)
         c6, c7 = st.columns(2)
-        uesp = c6.text_input("Especialidade (médico)")
+        uesp_opcoes = ["Não informada", *especialidades_medicas]
+        uesp_label = c6.selectbox("Especialidade médica (para médicos)", uesp_opcoes)
+        uesp = None if uesp_label == "Não informada" else uesp_label
         ucrm_uf = c7.selectbox("UF de inscrição no CRM", UFS_BRASIL, index=UFS_BRASIL.index("SP"))
         c8, c9 = st.columns(2)
         ucrm = c8.text_input("Número do CRM (médico)")
@@ -121,7 +125,16 @@ for u in usuarios:
                     with st.form(f"form_medico_{u['id']}"):
                         mnome = st.text_input("Nome completo", value=u["nome"])
                         memail = st.text_input("E-mail profissional", value=u["email"])
-                        mesp = st.text_input("Especialidade", value=u.get("especialidade") or "")
+                        mesp_opcoes = ["Não informada", *especialidades_medicas]
+                        mesp_atual = u.get("especialidade") or "Não informada"
+                        if mesp_atual not in mesp_opcoes:
+                            mesp_opcoes.insert(1, mesp_atual)
+                        mesp_label = st.selectbox(
+                            "Especialidade médica",
+                            mesp_opcoes,
+                            index=mesp_opcoes.index(mesp_atual),
+                        )
+                        mesp = None if mesp_label == "Não informada" else mesp_label
                         mcrm = st.text_input("Número do CRM", value=u.get("crm") or "")
                         crm_uf_atual = u.get("crm_uf") if u.get("crm_uf") in UFS_BRASIL else "SP"
                         mcrm_uf = st.selectbox(

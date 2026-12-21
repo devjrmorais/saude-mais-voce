@@ -9,6 +9,7 @@ from database import (
     gerar_token_consulta,
     obter_atendimento,
     listar_consultas,
+    listar_especialidades_medicas,
     listar_medicos,
     listar_sessoes_consulta,
     obter_paciente,
@@ -39,7 +40,6 @@ page_header(
     icon=":material/video_call:",
 )
 
-medicos = listar_medicos()
 with st.container(border=True):
     st.subheader("Solicitar consulta online", icon=":material/add_circle:")
     st.caption("Localize um médico pelo nome, código do sistema ou especialidade.")
@@ -52,7 +52,7 @@ with st.container(border=True):
             icon=":material/search:",
             key="pac_busca_medico",
         )
-        especialidades = sorted({m["especialidade"] for m in medicos if m.get("especialidade")})
+        especialidades = listar_especialidades_medicas()
         opcoes_especialidade = ["Todas", *especialidades]
         especialidade = st.selectbox("Especialidade", opcoes_especialidade, key="pac_filtro_especialidade")
         medicos_encontrados = listar_medicos(

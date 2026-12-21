@@ -56,6 +56,10 @@ SUA_CHAVE_PRIVADA_PEM
 
 As consultas confirmadas passam a mostrar **Entrar na videochamada** para paciente e médico. A sala abre no navegador do celular, que solicita acesso à câmera e ao microfone. Gravação e transcrição não são habilitadas pelo MVP.
 
+## Especialidades médicas
+
+O cadastro de médicos e o filtro de busca do paciente usam a lista de 55 especialidades reconhecidas na Lista A da Resolução CFM nº 2.472/2026. A relação é mantida na tabela `especialidades_medicas` durante a inicialização do banco. As áreas de atuação da Lista B são uma classificação separada e não aparecem como especialidades.
+
 ## Limites deste MVP
 
 - Use apenas os dados fictícios de demonstração. Não cadastre dados reais de pacientes.

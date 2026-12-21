@@ -1,7 +1,15 @@
 # app.py — Entrypoint Saúde + Você (MVP Integrado: Admin, Médico e Paciente)
 import streamlit as st
 
-from database import encerrar_sessao_consulta, init_db, obter_paciente, obter_sessao_consulta, seed_data
+from database import (
+    encerrar_sessao_consulta,
+    init_db,
+    obter_paciente,
+    obter_sessao_ativa_paciente,
+    obter_sessao_consulta,
+    seed_data,
+)
+from jaas import link_entrada_consulta
 from styles import apply_global_styles
 from ui import ICON_PATH, LOGO_SIDEBAR_PATH, render_sidebar_user
 
@@ -183,6 +191,71 @@ else:  # PACIENTE
     }
 
 page = st.navigation(nav_pages, position="sidebar")
+
+if perfil == "PACIENTE" and usuario.get("paciente_id"):
+    @st.dialog("Seu médico iniciou a consulta", width="medium")
+    def dialogo_consulta_iniciada(medico_nome: str, video_url: str | None) -> None:
+        st.success(
+            f"{medico_nome} iniciou seu atendimento. Você já pode entrar na chamada.",
+            icon=":material/video_call:",
+        )
+        if video_url:
+            st.link_button(
+                "Entrar na chamada agora",
+                video_url,
+                icon=":material/videocam:",
+                type="primary",
+                width="stretch",
+            )
+        else:
+            st.warning("A sala de vídeo ainda não está disponível. Atualize a tela ou fale com o médico.")
+        st.caption("Este aviso também ficará disponível na tela enquanto o atendimento estiver ativo.")
+
+    @st.fragment(run_every="5s")
+    def verificar_consulta_iniciada() -> None:
+        sessao = obter_sessao_ativa_paciente(usuario["paciente_id"])
+        sessao_id = sessao["sessao_id"] if sessao else None
+        if not sessao:
+            st.session_state.pop("paciente_consulta_ativa_id", None)
+            st.session_state.pop("paciente_consulta_ativa_url", None)
+            return
+
+        if st.session_state.get("paciente_consulta_ativa_id") != sessao_id:
+            st.session_state["paciente_consulta_ativa_id"] = sessao_id
+            st.session_state["paciente_consulta_ativa_url"] = None
+            if sessao.get("link_meet"):
+                try:
+                    st.session_state["paciente_consulta_ativa_url"] = link_entrada_consulta(
+                        sessao["link_meet"],
+                        usuario_id=usuario["id"],
+                        nome=usuario["nome"],
+                        email=usuario.get("email"),
+                        moderador=False,
+                    )
+                except Exception:
+                    pass
+            dialogo_consulta_iniciada(
+                sessao["medico_nome"],
+                st.session_state.get("paciente_consulta_ativa_url"),
+            )
+            return
+
+        with st.container(border=True):
+            st.warning(
+                f"{sessao['medico_nome']} está aguardando você na consulta.",
+                icon=":material/notifications_active:",
+            )
+            video_url = st.session_state.get("paciente_consulta_ativa_url")
+            if video_url:
+                st.link_button(
+                    "Entrar na chamada",
+                    video_url,
+                    icon=":material/videocam:",
+                    type="primary",
+                    width="stretch",
+                )
+
+    verificar_consulta_iniciada()
 
 with st.sidebar:
     st.space("stretch")

@@ -1820,6 +1820,23 @@ def obter_sessao_consulta(sessao_id: int, medico_id: int) -> dict[str, Any] | No
     return dict(row) if row else None
 
 
+def obter_sessao_ativa_paciente(paciente_id: int) -> dict[str, Any] | None:
+    """Retorna a sessão de consulta ativa do paciente para avisos em tempo real."""
+    with get_connection() as conn:
+        row = conn.execute(
+            """SELECT s.id AS sessao_id, s.iniciada_em, c.id AS consulta_id,
+                      c.link_meet, c.horario_proposto, u.nome AS medico_nome
+               FROM sessoes_consulta s
+               JOIN tokens_consulta tc ON tc.id = s.token_consulta_id
+               JOIN consultas_online c ON c.id = tc.consulta_id
+               JOIN usuarios u ON u.id = s.medico_id
+               WHERE tc.paciente_id = ? AND s.status = 'ATIVA'
+               ORDER BY s.iniciada_em DESC LIMIT 1""",
+            (paciente_id,),
+        ).fetchone()
+    return dict(row) if row else None
+
+
 def salvar_detalhes_sessao(
     sessao_id: int, medico_id: int, queixa_principal: str,
     historia_clinica: str, avaliacao: str, plano_tratamento: str,

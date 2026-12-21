@@ -34,6 +34,9 @@ class MainActivity : Activity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val uri = request.url
+                    if (uri.scheme == "https" && uri.host == "8x8.vc") {
+                        return abrirNoNavegador(uri)
+                    }
                     return uri.scheme != "https" && uri.scheme != "http"
                 }
             }
@@ -87,6 +90,14 @@ class MainActivity : Activity() {
                     popup.webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                             val uri = request.url
+                            if (uri.scheme == "https" && uri.host == "8x8.vc") {
+                                if (abrirNoNavegador(uri)) {
+                                    view.destroy()
+                                    callWebView = null
+                                    setContentView(webView)
+                                    return true
+                                }
+                            }
                             return uri.scheme != "https" && uri.scheme != "http"
                         }
                     }
@@ -189,5 +200,14 @@ class MainActivity : Activity() {
     private companion object {
         const val FILE_PICKER_REQUEST = 4107
         const val MEDIA_PERMISSION_REQUEST = 4108
+    }
+
+    private fun abrirNoNavegador(uri: Uri): Boolean {
+        return try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 }

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" width="260" height="64" role="img" aria-label="Saúde + Você">
+  <defs>
+    <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0B63CE"/>
+    </linearGradient>
+    <linearGradient id="crossGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ADE80"/>
+      <stop offset="100%" stop-color="#16A34A"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(6, 4)">
+    <path d="M28 50C28 50 4 35.6 4 18.8C4 10.6 10.5 4 18.5 4C23.1 4 27.1 6.2 29.7 9.7C32.3 6.2 36.3 4 40.9 4C48.9 4 55.4 10.6 55.4 18.8C55.4 35.6 31.4 50 31.4 50C30.4 50.6 29 50.6 28 50Z" fill="url(#heartGrad)"/>
+    <path d="M29.7 13C24 13 19 16.4 16 21.5C18.5 28 24 35 29.7 39.6C35.4 35 40.9 28 43.4 21.5C40.4 16.4 35.4 13 29.7 13Z" fill="#FFFFFF" opacity="0.92"/>
+    <rect x="26.2" y="18.2" width="7" height="17" rx="2" fill="url(#crossGrad)"/>
+    <rect x="21.2" y="23.2" width="17" height="7" rx="2" fill="url(#crossGrad)"/>
+  </g>
+  <text x="74" y="34" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#0B2545">Saúde <tspan fill="#16A34A">+</tspan> Você</text>
+  <text x="75" y="51" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#64748B">Sua saúde, nossa prioridade</text>
+</svg>

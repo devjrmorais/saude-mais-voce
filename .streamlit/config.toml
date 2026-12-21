@@ -1,0 +1,65 @@
+[theme]
+base = "light"
+primaryColor = "#0B63CE"
+backgroundColor = "#F2F6FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F2942"
+linkColor = "#0B63CE"
+borderColor = "#D8E4F2"
+codeBackgroundColor = "#EDF4FC"
+codeTextColor = "#0B2545"
+
+redColor = "#DC2626"
+redBackgroundColor = "#FEE2E2"
+redTextColor = "#991B1B"
+orangeColor = "#D97706"
+orangeBackgroundColor = "#FFEDD5"
+orangeTextColor = "#9A3412"
+yellowColor = "#CA8A04"
+greenColor = "#15803D"
+greenBackgroundColor = "#DCFCE7"
+greenTextColor = "#166534"
+blueColor = "#0B63CE"
+blueBackgroundColor = "#DBEAFE"
+blueTextColor = "#1E40AF"
+violetColor = "#6D28D9"
+violetBackgroundColor = "#EDE9FE"
+violetTextColor = "#5B21B6"
+grayColor = "#64748B"
+
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+
+baseFontSize = 14
+baseFontWeight = 400
+headingFontSizes = ["28px", "22px", "18px", "15px", "14px", "12px"]
+headingFontWeights = [700, 700, 600, 600, 500, 500]
+metricValueFontSize = "2rem"
+metricValueFontWeight = 700
+linkUnderline = false
+
+baseRadius = "12px"
+buttonRadius = "10px"
+showWidgetBorder = true
+showSidebarBorder = false
+paddingTop = "1.25rem"
+paddingBottom = "2.25rem"
+
+dataframeBorderColor = "#D8E4F2"
+dataframeHeaderBackgroundColor = "#EAF2FB"
+dataframeHeaderTextColor = "#0F2942"
+
+chartCategoricalColors = ["#0B63CE", "#15803D", "#D97706", "#6D28D9", "#DC2626", "#0891B2", "#64748B"]
+
+[theme.sidebar]
+backgroundColor = "#0B2545"
+secondaryBackgroundColor = "#133760"
+textColor = "#F1F5F9"
+primaryColor = "#2563EB"
+linkColor = "#7CC4FA"
+borderColor = "#1E4976"
+codeBackgroundColor = "#133760"
+codeTextColor = "#F8FAFC"
+paddingTop = "1rem"
+paddingBottom = "1.25rem"

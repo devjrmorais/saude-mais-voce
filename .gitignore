@@ -1,0 +1,22 @@
+# Dados locais do MVP
+saude_mais_voce.db
+saude_mais_voce.db-*
+uploads/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Editor e sistema
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

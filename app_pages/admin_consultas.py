@@ -19,7 +19,7 @@ from database import (
     obter_caminho_arquivo,
     obter_token_consulta,
 )
-from jaas import is_jaas_sala, jaas_configurado, link_entrada_consulta
+from jaas import gerar_link_sala, is_jaas_sala, jaas_configurado, link_entrada_consulta
 from ui import badge_consulta, page_header, render_avatar_header, render_empty_state
 
 page_header(
@@ -129,7 +129,21 @@ else:
                                 except Exception as exc:
                                     st.error(str(exc))
                     elif c["status"] != "CANCELADA":
-                        st.info("A sala ainda não foi criada. O médico deverá confirmar a consulta.", icon=":material.video_call:")
+                        st.info("A sala ainda n?o foi criada. O administrador ou o m?dico pode confirm?-la.", icon=":material/video_call:")
+                    if not is_jaas_sala(c.get("link_meet")) and c["status"] != "CANCELADA":
+                        if st.button(
+                            "Confirmar consulta e criar sala",
+                            key=f"adm_criar_sala_{c['id']}",
+                            type="primary",
+                            icon=":material/video_call:",
+                            width="stretch",
+                        ):
+                            try:
+                                confirmar_consulta(c["id"], gerar_link_sala(), status="CONFIRMADA")
+                                st.toast("Consulta confirmada e sala criada.", icon=":material/check_circle:")
+                                st.rerun()
+                            except Exception as exc:
+                                st.error(str(exc), icon=":material/error:")
                     b1, b2 = st.columns(2)
                     if c["status"] != "CANCELADA" and b1.button("Cancelar", key=f"adm_canc_c_{c['id']}", width="stretch"):
                         cancelar_consulta(c["id"])

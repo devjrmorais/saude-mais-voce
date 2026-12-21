@@ -35,6 +35,27 @@ O projeto Android fica em `mobile-android/`. Ele abre a aplicação publicada de
 
 Se o subdomínio publicado for diferente, defina `APP_WEB_URL` em **Settings → Secrets and variables → Actions → Variables** antes de compilar.
 
+## Videochamada JaaS
+
+As salas de teleconsulta usam Jitsi as a Service (JaaS). O plano Developer gratuito inclui até 25 usuários ativos no mês. O sistema cria uma sala exclusiva quando médico ou administrador confirma a consulta e assina tokens limitados à sala por uma hora. [Planos JaaS](https://cpaas.8x8.com/en/pricing/jitsi-as-a-service-pricing/)
+
+1. Crie uma conta em [JaaS](https://jaas.8x8.vc/) e uma aplicação.
+2. Em **API Keys**, crie uma chave e salve a chave privada. O JaaS não guarda a chave privada para recuperação.
+3. No painel do app no Streamlit Community Cloud, abra **Settings → Secrets** e cole os valores abaixo, substituindo os exemplos pelos seus:
+
+```toml
+[jaas]
+app_id = "vpaas-magic-cookie-SEU_APP_ID"
+key_id = "vpaas-magic-cookie-SEU_APP_ID/SEU_KEY_ID"
+private_key = """-----BEGIN PRIVATE KEY-----
+SUA_CHAVE_PRIVADA_PEM
+-----END PRIVATE KEY-----"""
+```
+
+4. Salve os Secrets e reinicie o app pelo painel do Community Cloud. A chave privada fica apenas nos Secrets, nunca no GitHub.
+
+As consultas confirmadas passam a mostrar **Entrar na videochamada** para paciente e médico. A sala abre no navegador do celular, que solicita acesso à câmera e ao microfone. Gravação e transcrição não são habilitadas pelo MVP.
+
 ## Limites deste MVP
 
 - Use apenas os dados fictícios de demonstração. Não cadastre dados reais de pacientes.

@@ -8,6 +8,7 @@ from database import (
     listar_tokens_consulta_paciente,
     obter_paciente,
 )
+from jaas import link_entrada_consulta
 from ui import (
     badge_consulta,
     render_alarme_html,
@@ -132,4 +133,11 @@ with col_con:
                 st.caption(f"Motivo: {prox['motivo']}")
             if prox.get("link_meet"):
                 st.space("xsmall")
-                st.link_button("Entrar no Google Meet", prox["link_meet"], icon=":material/videocam:", type="primary", width="stretch")
+                try:
+                    video_url = link_entrada_consulta(
+                        prox["link_meet"], usuario_id=usuario["id"], nome=usuario["nome"],
+                        email=usuario.get("email"), moderador=False,
+                    )
+                    st.link_button("Entrar na videochamada", video_url, icon=":material/videocam:", type="primary", width="stretch")
+                except Exception as exc:
+                    st.error(str(exc), icon=":material/error:")

@@ -21,6 +21,8 @@ class MainActivity : Activity() {
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
+            settings.javaScriptCanOpenWindowsAutomatically = true
+            settings.setSupportMultipleWindows(true)
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = true
@@ -32,6 +34,30 @@ class MainActivity : Activity() {
                 }
             }
             webChromeClient = object : WebChromeClient() {
+                override fun onCreateWindow(
+                    view: WebView,
+                    isDialog: Boolean,
+                    isUserGesture: Boolean,
+                    resultMsg: android.os.Message
+                ): Boolean {
+                    val popup = WebView(this@MainActivity)
+                    popup.webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                            val uri = request.url
+                            if (uri.scheme == "https" || uri.scheme == "http") {
+                                startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                view.destroy()
+                                return true
+                            }
+                            return false
+                        }
+                    }
+                    val transport = resultMsg.obj as WebView.WebViewTransport
+                    transport.webView = popup
+                    resultMsg.sendToTarget()
+                    return true
+                }
+
                 override fun onShowFileChooser(
                     view: WebView,
                     filePathCallback: ValueCallback<Array<Uri>>,

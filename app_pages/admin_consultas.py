@@ -19,16 +19,23 @@ from database import (
     obter_caminho_arquivo,
     obter_token_consulta,
 )
+from jaas import gerar_link_sala, jaas_configurado, link_entrada_consulta
 from ui import badge_consulta, page_header, render_avatar_header, render_empty_state
 
 page_header(
     "Consultas online",
-    "Agende, confirme e gerencie teleconsultas com link do Google Meet.",
+    "Agende e gerencie teleconsultas com salas de vídeo criadas automaticamente.",
     icon=":material/video_call:",
 )
 
 pacientes = listar_pacientes()
 medicos = listar_medicos()
+if not jaas_configurado():
+    st.info(
+        "A sala JaaS será criada automaticamente após cadastrar as chaves nos Secrets do Streamlit. "
+        "Você ainda pode registrar consultas para confirmação posterior.",
+        icon=":material/settings:",
+    )
 
 with st.expander("Agendar nova consulta online", icon=":material/add_circle:"):
     if not pacientes or not medicos:
@@ -50,7 +57,7 @@ with st.expander("Agendar nova consulta online", icon=":material/add_circle:"):
             data_c = c3.date_input("Data *", value=date.today(), min_value=date.today())
             hora_c = c4.time_input("Horário *", value=time(15, 0))
             motivo = st.text_input("Motivo / observação", placeholder="Ex.: Retorno de exames")
-            link_meet = st.text_input("Link Google Meet (opcional ao solicitar)", placeholder="https://meet.google.com/abc-defg-hij")
+            link_meet = st.text_input("Link externo (opcional)", placeholder="Se vazio, o médico cria a sala ao confirmar")
             salvar = st.form_submit_button("Registrar consulta", type="primary")
 
         if salvar:
@@ -100,16 +107,25 @@ else:
                 )
                 if c.get("link_meet") and c["status"] != "CANCELADA":
                     st.space("xsmall")
-                    st.link_button("Abrir Google Meet", c["link_meet"], icon=":material/videocam:", type="primary")
+                    try:
+                        admin = st.session_state["usuario"]
+                        video_url = link_entrada_consulta(
+                            c["link_meet"], usuario_id=admin["id"], nome=admin["nome"],
+                            email=admin.get("email"), moderador=True,
+                        )
+                        st.link_button("Abrir videochamada", video_url, icon=":material/videocam:", type="primary")
+                    except Exception as exc:
+                        st.error(str(exc), icon=":material/error:")
             with c_right:
                 badge_consulta(c["status"])
                 st.space("xsmall")
                 with st.expander("Gerenciar", icon=":material/edit:"):
                     with st.form(f"adm_conf_cons_{c['id']}"):
-                        novo_link = st.text_input("Link Google Meet", value=c.get("link_meet") or "https://meet.google.com/")
+                        st.caption("Ao confirmar, uma sala JaaS exclusiva será criada automaticamente se ainda não houver link.")
                         prox_status = "RECONFIRMADA" if c["status"] == "CONFIRMADA" else "CONFIRMADA"
                         if st.form_submit_button(f"Salvar ({prox_status.capitalize()})", type="primary", width="stretch"):
                             try:
+                                novo_link = c.get("link_meet") or gerar_link_sala()
                                 confirmar_consulta(c["id"], novo_link, status=prox_status)
                                 st.toast("Consulta atualizada!", icon=":material/check_circle:")
                                 st.rerun()

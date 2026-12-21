@@ -29,6 +29,7 @@ from database import (
     token_esta_valido,
     upload_arquivo,
 )
+from jaas import link_entrada_consulta
 from ui import (
     LABEL_TIPO_ARQUIVO,
     badge_assinatura,
@@ -461,7 +462,15 @@ if detalhe_id is not None:
                     with cc2:
                         badge_consulta(c["status"])
                     if c["link_meet"]:
-                        st.link_button("Abrir Google Meet", c["link_meet"], icon=":material/videocam:")
+                        try:
+                            admin = st.session_state["usuario"]
+                            video_url = link_entrada_consulta(
+                                c["link_meet"], usuario_id=admin["id"], nome=admin["nome"],
+                                email=admin.get("email"), moderador=True,
+                            )
+                            st.link_button("Abrir videochamada", video_url, icon=":material/videocam:")
+                        except Exception as exc:
+                            st.error(str(exc), icon=":material/error:")
 
 # ================= TELA 3: LISTA DE PACIENTES =================
 else:

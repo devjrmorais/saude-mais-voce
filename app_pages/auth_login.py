@@ -51,7 +51,7 @@ with col_brand:
                 </div>
                 <div style="background:#FFFFFF;border:1px solid #DCE7F3;border-radius:14px;padding:14px;">
                     <div style="font-size:13px;font-weight:800;color:#6D28D9;margin-bottom:3px;">Teleconsulta</div>
-                    <div style="font-size:12px;color:#64748B;">Integração direta com Google Meet</div>
+                    <div style="font-size:12px;color:#64748B;">Videochamadas integradas às consultas</div>
                 </div>
             </div>
         </div>

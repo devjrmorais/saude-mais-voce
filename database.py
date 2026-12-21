@@ -223,7 +223,7 @@ def formatar_tamanho(num_bytes: int | None) -> str:
 def validar_link_meet(url: str | None) -> tuple[bool, str, str]:
     texto = (url or "").strip()
     if not texto:
-        return False, "", "Informe o link da consulta (ex.: https://meet.google.com/abc-defg-hij)."
+        return False, "", "Informe um link seguro para a videochamada."
     if not texto.startswith(("https://", "http://")):
         return False, "", "O link deve começar com https:// ou http://."
     return True, texto, ""

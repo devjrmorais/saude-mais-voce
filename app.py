@@ -85,7 +85,7 @@ if perfil == "ADMIN":
                 "app_pages/admin_consultas.py",
                 title="Consultas online",
                 icon=":material/video_call:",
-                help="Agendamento e gestão de teleconsultas com link do Google Meet.",
+                help="Agendamento e gestão de teleconsultas com sala de vídeo integrada.",
             ),
             st.Page(
                 "app_pages/admin_acompanhamento.py",
@@ -123,7 +123,7 @@ elif perfil == "MEDICO":
                 "app_pages/medico_consultas.py",
                 title="Consultas online",
                 icon=":material/video_call:",
-                help="Confirme ou reconfirme teleconsultas informando o link do Google Meet.",
+                help="Confirme teleconsultas e entre nas salas de vídeo JaaS.",
             ),
             st.Page(
                 "app_pages/medico_pacientes.py",
@@ -165,7 +165,7 @@ else:  # PACIENTE
                 "app_pages/paciente_consultas.py",
                 title="Consultas online",
                 icon=":material/video_call:",
-                help="Solicite teleconsultas e acesse o link do Google Meet quando confirmado.",
+                help="Solicite teleconsultas e entre na sala de vídeo quando confirmada.",
             ),
             st.Page(
                 "app_pages/paciente_acompanhamento.py",

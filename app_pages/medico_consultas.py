@@ -9,17 +9,24 @@ from database import (
     obter_atendimento,
     salvar_atendimento,
 )
+from jaas import gerar_link_sala, jaas_configurado, link_entrada_consulta
 from ui import badge_consulta, page_header, render_avatar_header, render_empty_state
 
 usuario = st.session_state["usuario"]
 
 page_header(
     "Consultas online",
-    "Confirme horários e registre os dados do atendimento após autorização do paciente.",
+    "Confirme horários, entre na videochamada e registre o atendimento após autorização do paciente.",
     icon=":material/video_call:",
 )
 
 consultas = listar_consultas(medico_id=usuario["id"])
+if not jaas_configurado():
+    st.warning(
+        "A sala automática ainda depende das chaves JaaS nos Secrets do Streamlit. "
+        "Consultas com links externos existentes continuam acessíveis.",
+        icon=":material/settings:",
+    )
 st.info(
     f"Perfil profissional: {usuario['nome']} · Código {usuario.get('codigo_medico') or '—'} · "
     f"CRM-{usuario.get('crm_uf') or 'UF'} {usuario.get('crm') or 'não informado'}",
@@ -50,18 +57,25 @@ else:
 
             if c.get("link_meet"):
                 st.space("xsmall")
-                st.success("Consulta confirmada! Link do Google Meet pronto para acesso.", icon=":material/check_circle:")
-                st.link_button("Entrar no Google Meet", c["link_meet"], icon=":material/videocam:", type="primary")
+                try:
+                    video_url = link_entrada_consulta(
+                        c["link_meet"], usuario_id=usuario["id"], nome=usuario["nome"],
+                        email=usuario.get("email"), moderador=True,
+                    )
+                    is_jaas = "8x8.vc/" in c["link_meet"]
+                    st.success(
+                        "Sala JaaS pronta para acesso." if is_jaas else "Link da consulta pronto para acesso.",
+                        icon=":material/check_circle:",
+                    )
+                    st.link_button(
+                        "Entrar na videochamada" if is_jaas else "Abrir link da consulta",
+                        video_url, icon=":material/videocam:", type="primary",
+                    )
+                except Exception as exc:
+                    st.error(str(exc), icon=":material/error:")
 
             with st.form(f"med_conf_{c['id']}"):
-                c1, c2 = st.columns(2)
-                link_val = c1.text_input(
-                    "Link Google Meet *",
-                    value=c.get("link_meet") or "",
-                    placeholder="https://meet.google.com/abc-defg-hij",
-                    icon=":material/link:",
-                )
-                obs = c2.text_input(
+                obs = st.text_input(
                     "Orientações ao paciente (opcional)",
                     value=c.get("observacoes") or "",
                     placeholder="Ex.: Tenha exames anteriores em mãos.",
@@ -76,7 +90,10 @@ else:
 
             if submit:
                 try:
-                    confirmar_consulta(c["id"], link_val, status=prox_status, observacoes=obs)
+                    link_sala = c.get("link_meet")
+                    if not link_sala or "8x8.vc/" not in link_sala:
+                        link_sala = gerar_link_sala()
+                    confirmar_consulta(c["id"], link_sala, status=prox_status, observacoes=obs)
                     st.success("Consulta confirmada com sucesso!", icon=":material/check_circle:")
                     st.rerun()
                 except Exception as exc:

@@ -140,7 +140,7 @@ else:
                         ):
                             try:
                                 confirmar_consulta(c["id"], gerar_link_sala(), status="CONFIRMADA")
-                                st.toast("Consulta confirmada e sala criada.", icon=":material/check_circle:")
+                                st.toast("Sala criada. Entre na chamada como moderador antes de o paciente acessar.", icon=":material/check_circle:")
                                 st.rerun()
                             except Exception as exc:
                                 st.error(str(exc), icon=":material/error:")

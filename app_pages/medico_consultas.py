@@ -93,7 +93,10 @@ else:
                     if not is_jaas_sala(link_sala):
                         link_sala = gerar_link_sala()
                     confirmar_consulta(c["id"], link_sala, status=prox_status, observacoes=obs)
-                    st.success("Consulta confirmada com sucesso!", icon=":material/check_circle:")
+                    st.success(
+                        "Sala criada. Entre na videochamada como moderador antes de o paciente acessar.",
+                        icon=":material/check_circle:",
+                    )
                     st.rerun()
                 except Exception as exc:
                     st.error(str(exc), icon=":material/error:")

@@ -139,6 +139,7 @@ with col_con:
                         email=usuario.get("email"), moderador=False,
                     )
                     st.link_button("Entrar na videochamada", video_url, icon=":material/videocam:", type="primary", width="stretch")
+                    st.caption("Se aparecer a tela de espera, mantenha-a aberta até o médico entrar na sala.")
                 except Exception as exc:
                     st.error(str(exc), icon=":material/error:")
             elif prox["status"] in ("SOLICITADA", "CONFIRMADA", "RECONFIRMADA"):

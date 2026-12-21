@@ -135,6 +135,10 @@ else:
                             "Entrar na videochamada",
                             video_url, icon=":material/videocam:", type="primary",
                         )
+                        st.info(
+                            "Se aparecer a tela de espera, mantenha-a aberta: o médico precisa entrar primeiro como moderador.",
+                            icon=":material/hourglass_top:",
+                        )
                     except Exception as exc:
                         st.error(str(exc), icon=":material/error:")
                 elif c["status"] in ("SOLICITADA", "CONFIRMADA", "RECONFIRMADA"):

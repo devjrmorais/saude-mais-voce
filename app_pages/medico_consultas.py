@@ -63,7 +63,7 @@ else:
                         email=usuario.get("email"), moderador=True,
                     )
                     st.success(
-                        "Sala JaaS pronta para acesso.",
+                        "Sala pronta para acesso Virtual.",
                         icon=":material/check_circle:",
                     )
                     st.link_button(

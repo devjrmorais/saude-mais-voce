@@ -21,6 +21,15 @@ android {
         buildConfigField("String", "APP_WEB_URL", "\"$webUrl\"")
     }
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
     buildFeatures {
         buildConfig = true
     }
